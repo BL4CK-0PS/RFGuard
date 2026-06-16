@@ -29,7 +29,7 @@ This genome becomes:
 
 ## Team Roles
 
-### Member 1
+### IR0k
 #### Platform & Investigation Workspace Lead
 
 Owns:
@@ -50,7 +50,7 @@ Deliverables:
 
 ---
 
-### Member 2
+### Shreyanth
 #### Attack Genome & Security Research Lead
 
 Owns:
@@ -70,7 +70,7 @@ Deliverables:
 
 ---
 
-### Member 3
+### 0R30
 #### Telemetry, Detection & Infrastructure Lead
 
 Owns:
