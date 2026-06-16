@@ -734,4 +734,4 @@ If a judge can watch an attack produce:
 87% Similar to Case-12
 ```
 
-and then inspect the evidence behind that result, you've proven the entire ChronicleX thesis. Everything else is supporting infrastructure wrapped around that one moment.
+and then inspect the evidence behind that result, you've proven the entire ChronicleX thesis. Everything else is supporting infrastructure wrapped around that one moment. 

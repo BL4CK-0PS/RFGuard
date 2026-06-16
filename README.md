@@ -1,293 +1,659 @@
-# ChronicleX
-## Cyber Incident Genome Platform
+# Team Structure & Responsibility Matrix
 
-ChronicleX transforms cyber incidents into reusable attack genomes.
+## Project
 
-Instead of storing incidents as disconnected logs and reports, ChronicleX encodes them as ATT&CK-based behavioral genomes that can be searched, compared, replayed, and reused across investigations.
-
----
-
-## Core Idea
-
-Traditional tools store events.
-
-ChronicleX stores incidents.
-
-Example:
-
-[T1566 → T1059 → T1003 → T1021]
-
-This genome becomes:
-
-- Searchable
-- Comparable
-- Replayable
-- Versioned
-- Reusable
+ChronicleX: Cyber Incident Genome Platform
 
 ---
 
-## Team Roles
+# Team Philosophy
 
-### IR0k
-#### Platform & Investigation Workspace Lead
+Each member owns one critical layer of the platform.
 
-Owns:
+Every layer must be independently deliverable and demonstrable.
 
-- Frontend
-- Backend APIs
-- Timeline UI
-- Similar Cases Panel
-- Report Generation
-- Demo Flow
+Ownership means:
 
-Deliverables:
+* Design
+* Implementation
+* Testing
+* Documentation
 
-- React frontend
-- FastAPI backend
-- PDF export
-- End-to-end user workflow
+for that component.
 
 ---
 
-### Shreyanth
-#### Attack Genome & Security Research Lead
+# Team Overview
 
-Owns:
-
-- ATT&CK mapping logic
-- Genome schema
-- Similarity engine
-- Attack emulation design
-- Sample incidents
-
-Deliverables:
-
-- Genome extractor
-- Similarity scoring
-- ATT&CK mappings
-- Demo attack chain
+| Member   | Role                            | Primary Domain          |
+| -------- | ------------------------------- | ----------------------- |
+| IR0k | Investigation Platform Lead     | Analyst Experience      |
+| Shreyanth | Attack Genome Lead              | Behavioral Intelligence |
+| 0R30 | Telemetry & Infrastructure Lead | Evidence Collection     |
 
 ---
 
-### 0R30
-#### Telemetry, Detection & Infrastructure Lead
+# IR0k
 
-Owns:
+## Investigation Platform Lead
 
-- Sysmon setup
-- Wazuh integration
-- Suricata integration
-- Docker deployment
-- Data ingestion pipeline
+### Mission
 
-Deliverables:
+Build everything the analyst interacts with.
 
-- Telemetry collection
-- Normalized events
-- Docker environment
-- Reproducible demo setup
+Responsible for turning ChronicleX into a usable product.
 
 ---
 
-# MVP Scope
+# Owns
 
-## Build
+## Frontend
 
-- Telemetry ingestion
-- ATT&CK mapping
-- Evidence graph
-- Genome extraction
-- Similarity engine
-- Investigation workspace
-- PDF reporting
+### Incident Dashboard
 
-## Do Not Build
+Displays:
 
-- LLM agents
-- AI copilots
-- GNNs
-- Threat attribution
-- Forecasting
-- Kubernetes
-- Custom ML pipelines
+```text
+Incident Overview
+Statistics
+Recent Investigations
+```
+
+---
+
+### Timeline Panel
+
+Displays:
+
+```text
+Events
+Timestamps
+ATT&CK Techniques
+```
+
+---
+
+### Genome Viewer
+
+Displays:
+
+```text
+T1566
+↓
+T1059
+↓
+T1003
+↓
+T1021
+```
+
+---
+
+### Similar Incident Viewer
+
+Displays:
+
+```text
+INC-012
+87%
+```
+
+---
+
+### Evidence Graph UI
+
+Displays:
+
+```text
+Processes
+Users
+IPs
+Relationships
+```
+
+---
+
+### Incident Comparison UI
+
+Displays:
+
+```text
+Current Genome
+Historical Genome
+```
+
+---
+
+## Reporting UI
+
+Responsible for:
+
+```text
+Generate Report
+Download Report
+View Report
+```
+
+---
+
+# Deliverables
+
+```text
+React Application
+
+Timeline View
+
+Genome View
+
+Graph View
+
+Comparison View
+
+Report View
+```
+
+---
+
+# Shreyanth
+
+## Attack Genome & Intelligence Lead
+
+### Mission
+
+Build the ChronicleX core innovation.
+
+Responsible for transforming telemetry into reusable attack genomes.
+
+---
+
+# Owns
+
+## ATT&CK Mapping Engine
+
+Responsibilities:
+
+```text
+Event Mapping
+Technique Validation
+Confidence Scoring
+```
+
+---
+
+## Genome Engine
+
+Responsibilities:
+
+```text
+Genome Creation
+Genome Versioning
+Genome Validation
+```
+
+---
+
+## Similarity Engine
+
+Responsibilities:
+
+```text
+Behavior Similarity
+
+Entity Similarity
+
+Similarity Ranking
+```
+
+---
+
+## Historical Case Engine
+
+Responsibilities:
+
+```text
+Case Retrieval
+Comparison Logic
+```
+
+---
+
+## Genome Research
+
+Responsibilities:
+
+```text
+Genome Specification
+Similarity Design
+```
+
+---
+
+# Deliverables
+
+```text
+ATT&CK Mapper
+
+Genome Generator
+
+Genome Versioning
+
+Similarity Engine
+
+Historical Matching
+```
+
+---
+
+# 0R30
+
+## Telemetry & Infrastructure Lead
+
+### Mission
+
+Build the evidence collection and deployment pipeline.
+
+Responsible for transforming telemetry into normalized events.
+
+---
+
+# Owns
+
+## Sysmon Integration
+
+Responsibilities:
+
+```text
+Collection
+Parsing
+Validation
+```
+
+---
+
+## Suricata Integration
+
+Responsibilities:
+
+```text
+Alert Collection
+Network Evidence
+```
+
+---
+
+## Event Normalization
+
+Responsibilities:
+
+```text
+Raw Events
+↓
+Normalized Events
+```
+
+---
+
+## PostgreSQL
+
+Responsibilities:
+
+```text
+Schema
+Migrations
+Data Storage
+```
+
+---
+
+## Docker Infrastructure
+
+Responsibilities:
+
+```text
+Containers
+Compose
+Deployment
+```
+
+---
+
+## Demo Environment
+
+Responsibilities:
+
+```text
+Sample Incidents
+Attack Lab
+Historical Cases
+```
+
+---
+
+# Deliverables
+
+```text
+Telemetry Pipeline
+
+Database
+
+Docker Environment
+
+Sample Dataset
+
+Attack Simulation
+```
+
+---
+
+# Shared Ownership
+
+The following tasks require all members.
 
 ---
 
 # Architecture
 
-Telemetry
-↓
+Owners:
+
+```text
+IR0k
+Shreyanth
+0R30
+```
+
+---
+
+# Documentation
+
+Owners:
+
+```text
+All
+```
+
+---
+
+# Final Integration
+
+Owners:
+
+```text
+All
+```
+
+---
+
+# Demo Preparation
+
+Owners:
+
+```text
+All
+```
+
+---
+
+# Presentation
+
+Owners:
+
+```text
+All
+```
+
+---
+
+# Development Timeline
+
+## Phase 1
+
+Foundation
+
+---
+
+### IR0k
+
+```text
+React Setup
+
+Layout Skeleton
+
+Routing
+```
+
+---
+
+### Shreyanth
+
+```text
+Genome Schema
+
+Technique Mapping Rules
+
+Similarity Design
+```
+
+---
+
+### 0R30
+
+```text
+Docker Setup
+
+PostgreSQL
+
+Sysmon Collection
+```
+
+---
+
+# Phase 2
+
+Core Features
+
+---
+
+### IR0k
+
+```text
+Timeline
+
+Genome Viewer
+
+Graph Viewer
+```
+
+---
+
+### Shreyanth
+
+```text
 ATT&CK Mapper
-↓
+
 Genome Generator
-↓
-Case Similarity Engine
-↓
-Investigation Workspace
 
----
-
-# Milestones
-
-## Stage 1
-Repository Setup
-
-Status:
-[ ] Complete
-
-Deliverables:
-
-- Repository structure
-- README
-- Docker skeleton
-- Team ownership
-
----
-
-## Stage 2
-Telemetry Pipeline
-
-Status:
-[ ] Complete
-
-Deliverables:
-
-- Sysmon logs
-- Wazuh ingestion
-- Suricata alerts
-- Normalized event format
-
-Owner:
-Member 3
-
----
-
-## Stage 3
-Genome Extraction
-
-Status:
-[ ] Complete
-
-Deliverables:
-
-- ATT&CK mappings
-- Genome schema
-- Genome builder
-
-Owner:
-Member 2
-
----
-
-## Stage 4
 Similarity Engine
-
-Status:
-[ ] Complete
-
-Deliverables:
-
-- Sequence similarity
-- Artifact similarity
-- Ranked historical cases
-
-Owner:
-Member 2
+```
 
 ---
 
-## Stage 5
-Workspace UI
+### 0R30
 
-Status:
-[ ] Complete
+```text
+Normalizer
 
-Deliverables:
+Storage Layer
 
-- Timeline
-- Genome viewer
-- Similar case explorer
-
-Owner:
-Member 1
+Telemetry Pipeline
+```
 
 ---
 
-## Stage 6
-Reporting
+# Phase 3
 
-Status:
-[ ] Complete
-
-Deliverables:
-
-- PDF export
-- ATT&CK summary
-- Evidence summary
-
-Owner:
-Member 1
-
----
-
-## Stage 7
 Integration
 
-Status:
-[ ] Complete
+---
 
-Deliverables:
+### IR0k
 
-- Full pipeline
-- End-to-end testing
+```text
+API Integration
 
-Owners:
-All
+Workspace Polish
+```
 
 ---
 
-## Stage 8
-Demo Preparation
+### Shreyanth
 
-Status:
-[ ] Complete
+```text
+Historical Cases
 
-Deliverables:
-
-- Attack simulation
-- Demo script
-- Judge walkthrough
-
-Owners:
-All
+Similarity Ranking
+```
 
 ---
 
-# Demo Goal
+### 0R30
 
-Input:
+```text
+Data Flow
 
-Attack telemetry
-
-Output:
-
-1. Generated ATT&CK genome
-2. Similar historical incident
-3. Evidence comparison
-4. Replayable investigation timeline
-5. Auto-generated report
+Demo Dataset
+```
 
 ---
 
-# Success Criteria
+# Phase 4
 
-A user can:
+Demo
 
-- Load incident telemetry
-- Generate an attack genome
-- Retrieve similar historical incidents
-- View evidence relationships
-- Export a report
+---
 
-within 60 seconds.
+### IR0k
+
+```text
+Presentation UI
+```
+
+---
+
+### Shreyanth
+
+```text
+Similarity Demonstration
+```
+
+---
+
+### 0R30
+
+```text
+Attack Simulation
+```
+
+---
+
+# Equal Workload Validation
+
+## IR0k
+
+Primary Systems:
+
+```text
+Frontend
+Workspace
+Visualization
+Reports
+```
+
+Estimated Contribution:
+
+```text
+33%
+```
+
+---
+
+## Shreyanth
+
+Primary Systems:
+
+```text
+Genome
+ATT&CK
+Similarity
+Historical Matching
+```
+
+Estimated Contribution:
+
+```text
+33%
+```
+
+---
+
+## 0R30
+
+Primary Systems:
+
+```text
+Telemetry
+Database
+Infrastructure
+Deployment
+```
+
+Estimated Contribution:
+
+```text
+33%
+```
+
+---
+
+# Accountability Matrix
+
+| System              | Owner    |
+| ------------------- | -------- |
+| Frontend            | IR0k |
+| Timeline            | IR0k |
+| Genome Viewer       | IR0k |
+| Report UI           | IR0k |
+| ATT&CK Mapper       | Shreyanth |
+| Genome Engine       | Shreyanth |
+| Similarity Engine   | Shreyanth |
+| Historical Matching | Shreyanth |
+| Sysmon Integration  | 0R30 |
+| Event Normalization | 0R30 |
+| Database            | 0R30 |
+| Docker              | 0R30 |
+| Demo Environment    | 0R30 |
+
+---
+
+# Team Success Definition
+
+The project is considered complete when:
+
+```text
+Attack
+↓
+Telemetry
+↓
+ATT&CK Mapping
+↓
+Genome
+↓
+Similarity Search
+↓
+Workspace
+↓
+Report
+```
+
+works end-to-end.
+
+Each team member owns one major section of that pipeline and is responsible for ensuring their section is production-ready for the final demonstration. 
