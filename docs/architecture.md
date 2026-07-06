@@ -1,737 +1,421 @@
-## ChronicleX Architecture
+# RFGuard — Architecture Document
 
-The architecture should reflect the thesis:
+## 1. System Overview
 
-> **Telemetry → Evidence → Behavior → Memory**
+RFGuard is a long-range, fully offline, secure messaging system composed of four logical layers: **Frontend**, **Backend Core**, **RF Communication**, and **Security/Intelligence**. Each layer maps to a team member's ownership domain.
 
-Not:
-
-> Telemetry → Dashboard → Another Dashboard → AI Dashboard.
-
-The entire system exists to transform raw security events into a reusable attack genome.
-
----
-
-# High-Level Architecture
-
-```text
-                    ┌────────────────────┐
-                    │ Attack Simulation  │
-                    │  (Juice Shop Lab)  │
-                    └──────────┬─────────┘
-                               │
-                               ▼
-                    ┌────────────────────┐
-                    │ Telemetry Sources  │
-                    └──────────┬─────────┘
-                               │
-        ┌──────────────────────┼──────────────────────┐
-        │                      │                      │
-        ▼                      ▼                      ▼
- ┌─────────────┐       ┌─────────────┐       ┌─────────────┐
- │   Sysmon    │       │   Suricata  │       │   Wazuh     │
- │ Host Events │       │ Net Events  │       │ Correlation │
- └──────┬──────┘       └──────┬──────┘       └──────┬──────┘
-        │                     │                     │
-        └─────────────────────┼─────────────────────┘
-                              │
-                              ▼
-                 ┌────────────────────────┐
-                 │ Event Normalization    │
-                 └────────────┬───────────┘
-                              │
-                              ▼
-                 ┌────────────────────────┐
-                 │ Evidence Store         │
-                 │ PostgreSQL             │
-                 └────────────┬───────────┘
-                              │
-                              ▼
-                 ┌────────────────────────┐
-                 │ ATT&CK Mapper          │
-                 └────────────┬───────────┘
-                              │
-                              ▼
-                 ┌────────────────────────┐
-                 │ Genome Builder         │
-                 └────────────┬───────────┘
-                              │
-                ┌─────────────┼─────────────┐
-                │             │             │
-                ▼             ▼             ▼
-      ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
-      │ Case Store  │ │ Graph Store │ │ Similarity  │
-      │ PostgreSQL  │ │ NetworkX    │ │ Engine      │
-      └──────┬──────┘ └──────┬──────┘ └──────┬──────┘
-             │               │              │
-             └───────────────┼──────────────┘
-                             │
-                             ▼
-                ┌────────────────────────┐
-                │ Investigation API      │
-                │ FastAPI                │
-                └────────────┬───────────┘
-                             │
-                             ▼
-                ┌────────────────────────┐
-                │ React Frontend         │
-                └────────────────────────┘
+```
+                     +---------------------+
+                     |   User Interface    |
+                     |   (Fullstack Web)   |
+                     +----------+----------+
+                                |
+                                | (REST API / WebSocket)
+                                v
+                     +---------------------+
+                     |     Backend Core    |
+                     |     (FastAPI)       |
+                     +----------+----------+
+                                |
+          +---------------------+---------------------+
+          |                                           |
+          v                                           v
++-------------------+                       +---------------------+
+|   Crypto & Key    |                       |   AI Engine         |
+|   Management      |                       | (Signal Analysis,   |
+| (Member 2)        |                       |  Jamming Detection) |
++-------------------+                       +---------------------+
+          |                                           |
+          +---------------------+---------------------+
+                                |
+                                v
+                     +---------------------+
+                     |   RF Communication  |
+                     |   Layer (Member 1)  |
+                     +----------+----------+
+                                |
+               +----------------+-----------------+
+               |                                  |
+               v                                  v
+       +---------------+                 +-----------------+
+       |   HackRF One  |                 |  Flipper Zero   |
+       | (Main TX/RX)  |                 | (Portable Node) |
+       +---------------+                 +-----------------+
+                                |
+                                v
+                     +---------------------+
+                     |   Security & IDS    |
+                     |   Layer (Member 3)  |
+                     | (Anomaly Detection, |
+                     |  Replay Protection, |
+                     |  Threat Logging)    |
+                     +---------------------+
 ```
 
 ---
 
-# Layer 1: Telemetry Collection
+## 2. Layer Architecture
 
-## Purpose
+### 2.1 Frontend Layer (Member 1)
 
-Capture evidence.
+| Component          | Description                                      |
+| ------------------ | ------------------------------------------------ |
+| Message Composer   | Text input, file attachment, send button         |
+| Chat History       | Scrollable message log with status indicators    |
+| Spectrum Viewer    | Real-time waterfall/FFT plot from HackRF data    |
+| Signal Strength    | RSSI indicator on received signals               |
+| Security Alerts    | IDS event feed (replay, anomaly, jamming alerts) |
+| Connection Status  | TX/RX state, hardware connectivity               |
 
-Not alerts.
+**Tech:** React/Next.js, Tailwind CSS, Chart.js, Socket.io client
 
-Evidence.
+### 2.2 Backend Core (Member 1)
+
+Orchestrates all subsystems. Exposes REST endpoints for the frontend and manages WebSocket connections for real-time data.
+
+| Endpoint                | Method | Description                      |
+| ----------------------- | ------ | -------------------------------- |
+| `/api/message/send`     | POST   | Encrypt and transmit a message   |
+| `/api/message/receive`  | GET    | Fetch received messages          |
+| `/api/spectrum/stream`  | WS     | Live spectrum data stream        |
+| `/api/status`           | GET    | Hardware and system status       |
+| `/api/alerts`           | GET    | IDS alert history                |
+| `/api/alerts/stream`    | WS     | Real-time IDS alert feed         |
+| `/api/key/exchange`     | POST   | Initiate ECDH key exchange       |
+
+### 2.3 Crypto & Key Management (Member 2)
+
+```
++-------------------+
+|   Plaintext       |
++--------+----------+
+         |
+         v
++--------+----------+
+|   AES-256-GCM     |
+|   Encrypt         |
++--------+----------+
+         |
+         v
++--------+----------+
+|   Sequence Num    |
+|   + Timestamp     |
++--------+----------+
+         |
+         v
++--------+----------+
+|   Encrypted       |
+|   Payload Out     |
++-------------------+
+```
+
+**Key Exchange Protocol:**
+
+1. Both parties generate ECDH key pairs
+2. Public keys are exchanged via RF (pre-shared or out-of-band)
+3. Shared secret derived via ECDH
+4. AES-256-GCM session key derived from shared secret via HKDF
+5. Each message assigned unique sequence number + timestamp for anti-replay
+
+### 2.4 AI Engine (Member 2)
+
+| Model                  | Input                    | Output                |
+| ---------------------- | ------------------------ | --------------------- |
+| Signal Quality         | IQ samples, SNR, RSSI    | Success probability   |
+| Jamming Detection      | Power spectral density   | Jamming likelihood    |
+| Anomaly Detection      | Packet features          | Anomaly score         |
+| Smart Retransmission   | Signal quality + history | Retransmit decision   |
+
+All models designed to run on CPU in real-time (scikit-learn / TensorFlow Lite).
+
+### 2.5 RF Communication Layer (Member 1)
+
+**Hardware:**
+
+- **HackRF One** — primary SDR for TX/RX (1 MHz — 6 GHz)
+- **Flipper Zero** — portable Sub-GHz receiver for field use
+
+**Frequency:** 433 MHz ISM band (configurable)
+
+**Modulation:** GMSK (Gaussian Minimum Shift Keying)
+
+### 2.6 Security & IDS Layer (Member 3)
+
+**Detection Capabilities:**
+
+| Detection        | Method                          |
+| ---------------- | ------------------------------- |
+| Replay Attack    | Sequence number + timestamp window |
+| Malformed Packet | CRC validation + field bounds   |
+| Spoofing         | Source ID vs signal fingerprint |
+| Jamming          | Power anomaly + AI signal       |
+| Unusual Pattern  | Isolation Forest / One-Class SVM |
+
+**Logging:** Structured JSON logs with digital signatures for tamper resistance.
 
 ---
 
-## Windows
+## 3. Packet Protocol Specification
 
-### Sysmon
+### 3.1 Binary Packet Format
 
-Collect:
-
-```json
-{
-  "process_creation": true,
-  "network_connection": true,
-  "file_creation": true,
-  "registry_modification": true
-}
+```
+ 0                   1                   2                   3
+ 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|        Sync Word (0xACED)      |  Version     |  Packet Type  |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|  Source ID    |   Dest ID     |      Sequence Number          |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|          Timestamp (seconds since epoch)                      |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|   Payload Length               |                               |
++-+-+-+-+-+-+-+-+-+-+-+-+        +                               +
+|                                                               |
++                     Encrypted Payload                          +
+|                                                               |
++                               +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|                               |           CRC-16              |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ```
 
-Example:
+### 3.2 Header Fields
 
-```text
-powershell.exe
-cmd.exe
-rundll32.exe
-lsass.exe
-```
+| Field            | Size     | Description                              |
+| ---------------- | -------- | ---------------------------------------- |
+| Sync Word        | 2 bytes  | Frame delimiter (0xACED)                 |
+| Version          | 4 bits   | Protocol version                         |
+| Packet Type      | 4 bits   | 0x1: Data, 0x2: Key Exchange, 0x3: ACK   |
+| Source ID        | 1 byte   | Sender identifier                        |
+| Dest ID          | 1 byte   | Recipient identifier                     |
+| Sequence Number  | 2 bytes  | Monotonic counter (anti-replay)          |
+| Timestamp        | 4 bytes  | Unix epoch seconds                       |
+| Payload Length   | 2 bytes  | Length of encrypted payload              |
+| Encrypted Payload| variable | AES-256-GCM ciphertext + nonce + tag     |
+| CRC-16           | 2 bytes  | CCITT CRC-16 over entire packet          |
 
 ---
 
-## Network
+## 4. Transmit Data Flow
 
-### Suricata
-
-Collect:
-
-```text
-DNS
-HTTP
-TLS
-IDS Alerts
+```
+User types message
+       │
+       ▼
+Frontend POST /api/message/send
+       │
+       ▼
+Backend receives plaintext
+       │
+       ▼
+Crypto Layer encrypts (AES-256-GCM)
+       │
+       ▼
+Packet assembled (header + ciphertext + CRC)
+       │
+       ▼
+AI Engine evaluates channel (skip if busy/jammed)
+       │
+       ▼
+RF Layer modulates (GMSK) and transmits via HackRF
+       │
+       ▼
+IDS Layer logs transmission metadata
 ```
 
-Example:
+## 5. Receive Data Flow
 
-```text
-host1 → evil-domain.com
-host1 → 185.x.x.x
 ```
-
----
-
-## Correlation
-
-### Wazuh
-
-Responsibilities:
-
-```text
-Collect Logs
-Parse Logs
-Tag Events
-Attach ATT&CK IDs
-```
-
-Wazuh gives you:
-
-```text
-Event
-Severity
-Rule
-Technique
-Timestamp
-```
-
----
-
-# Layer 2: Event Normalization
-
-Raw logs are garbage for comparison.
-
-Normalize everything.
-
-## Input
-
-Sysmon:
-
-```json
-{
-  "Image": "powershell.exe",
-  "CommandLine": "...",
-  "EventID": 1
-}
-```
-
-Suricata:
-
-```json
-{
-  "src_ip": "...",
-  "dest_ip": "...",
-  "alert": "..."
-}
-```
-
----
-
-## Output
-
-Unified Event
-
-```json
-{
-  "timestamp": "...",
-  "host": "...",
-  "event_type": "process_creation",
-  "entity": "powershell.exe",
-  "source": "sysmon"
-}
-```
-
-This becomes the common language.
-
----
-
-# Layer 3: Evidence Store
-
-## PostgreSQL
-
-Tables:
-
-```text
-incidents
-events
-entities
-genomes
-similarity_scores
-reports
-```
-
----
-
-## Incident Table
-
-```sql
-incident_id
-title
-created_at
-status
-```
-
----
-
-## Event Table
-
-```sql
-event_id
-incident_id
-timestamp
-source
-event_type
-raw_data
-```
-
----
-
-## Genome Table
-
-```sql
-genome_id
-incident_id
-sequence
-version
-```
-
-Example:
-
-```json
-[
-  "T1566",
-  "T1059",
-  "T1003",
-  "T1021"
-]
-```
-
----
-
-# Layer 4: ATT&CK Mapper
-
-## Purpose
-
-Convert evidence into behaviors.
-
-Example:
-
-```text
-powershell.exe
-```
-
-maps to:
-
-```text
-T1059
-Command and Scripting Interpreter
+HackRF samples IQ data
+       │
+       ▼
+RF Layer demodulates and detects sync word
+       │
+       ▼
+CRC validated → malformed packets discarded (IDS log)
+       │
+       ▼
+IDS Layer analyzes packet (replay, spoofing, anomaly)
+       │
+       ▼
+AI Engine evaluates signal quality
+       │
+       ▼
+Crypto Layer decrypts payload
+       │
+       ▼
+Backend stores message, pushes to frontend via WebSocket
+       │
+       ▼
+Frontend displays message + delivery status
 ```
 
 ---
 
-### Mapping Rule
+## 6. Security Architecture
+
+### 6.1 Encryption
+
+- **Algorithm:** AES-256-GCM (authenticated encryption)
+- **Key Exchange:** ECDH (Curve25519) → HKDF → session key
+- **Nonce:** 12 bytes, randomly generated per message
+- **Tag:** 16 bytes GCM authentication tag
+
+### 6.2 Anti-Replay
+
+- 2-byte sequence number (monotonic, per-sender)
+- 4-byte timestamp window (±30 seconds)
+- Replayed packets logged and discarded by IDS
+
+### 6.3 Integrity
+
+- CRC-16 for bit-error detection at RF layer
+- GCM authentication tag for cryptographic integrity
+
+### 6.4 Threat Model
+
+| Threat           | Mitigation                          |
+| ---------------- | ----------------------------------- |
+| Eavesdropping    | AES-256-GCM encryption              |
+| Replay Attack    | Sequence number + timestamp window  |
+| Spoofing         | Source ID + signal fingerprinting   |
+| Jamming          | AI detection + frequency hopping    |
+| Malformed Packet | CRC validation + IDS rules          |
+| Man-in-the-Middle | ECDH key exchange + GCM auth      |
+
+---
+
+## 7. Deployment Architecture
+
+### Development / Hackathon Setup
+
+```
+┌──────────────────────────────────────────┐
+│              Single Machine               │
+│                                           │
+│  ┌─────────┐  ┌──────────┐  ┌─────────┐  │
+│  │ Frontend │  │ Backend  │  │  IDS    │  │
+│  │ :3000    │◄─│ :8000    │──│ Engine  │  │
+│  └─────────┘  └────┬─────┘  └─────────┘  │
+│                    │                      │
+│  ┌─────────────────▼──────────────────┐   │
+│  │       HackRF One (USB)             │   │
+│  └────────────────────────────────────┘   │
+└──────────────────────────────────────────┘
+```
+
+**Note:** Flipper Zero operates as an independent receiver node, not connected to the same machine.
+
+### Component Diagram
+
+```
+ ┌──────────┐    REST/WS     ┌──────────┐
+ │  React   │◄──────────────►│  FastAPI │
+ │  UI      │                │  Server  │
+ └──────────┘                └────┬─────┘
+                                  │
+              ┌───────────────────┼───────────────────┐
+              │                   │                   │
+       ┌──────▼──────┐    ┌──────▼──────┐    ┌───────▼──────┐
+       │  Crypto     │    │  AI Engine  │    │  IDS Engine  │
+       │  Module     │    │  (sklearn)  │    │  (Rules+ML)  │
+       └──────┬──────┘    └──────┬──────┘    └──────┬───────┘
+              │                  │                   │
+              └──────────────────┼───────────────────┘
+                                 │
+                        ┌────────▼────────┐
+                        │  RF Controller  │
+                        │ (hackrf lib)    │
+                        └────────┬────────┘
+                                 │
+                        ┌────────▼────────┐
+                        │   HackRF One    │
+                        └─────────────────┘
+```
+
+---
+
+## 8. Interfaces & APIs
+
+### 8.1 Frontend ↔ Backend (REST + WebSocket)
+
+- REST for CRUD operations (send message, fetch history, status)
+- WebSocket for real-time streams (spectrum, alerts, delivery ACKs)
+
+### 8.2 Backend ↔ Crypto Module (Python)
 
 ```python
-if process == "powershell.exe":
-    technique = "T1059"
+def encrypt(plaintext: bytes, key: bytes) -> bytes
+def decrypt(ciphertext: bytes, key: bytes) -> bytes
+def key_exchange(public_key: bytes) -> bytes
 ```
 
----
-
-### Output
-
-```json
-{
-  "event_id": 142,
-  "technique": "T1059"
-}
-```
-
----
-
-# Layer 5: Genome Builder
-
-This is the heart of ChronicleX.
-
----
-
-Input:
-
-```text
-T1566
-T1059
-T1003
-T1021
-```
-
-Output:
-
-```json
-{
-  "incident": "Case-17",
-  "genome": [
-    "T1566",
-    "T1059",
-    "T1003",
-    "T1021"
-  ]
-}
-```
-
----
-
-## Genome Object
+### 8.3 Backend ↔ AI Engine (Python)
 
 ```python
-class AttackGenome:
-    techniques: List[str]
-    entities: List[str]
-    timestamps: List[str]
+def analyze_signal(iq_samples: np.ndarray) -> dict
+def detect_jamming(psd: np.ndarray) -> float
+def should_retransmit(signal_quality: dict) -> bool
 ```
 
----
-
-# Layer 6: Evidence Graph
-
-Purpose:
-
-Represent relationships.
-
----
-
-Node Types
-
-```text
-Process
-User
-File
-Host
-IP
-Domain
-Hash
-Technique
-```
-
----
-
-Edges
-
-```text
-spawned_by
-accessed
-connected_to
-executed
-observed_at
-```
-
----
-
-Example
-
-```text
-User
- │
- ▼
-powershell.exe
- │
- ▼
-lsass.exe
- │
- ▼
-Credential Dump
-```
-
-Store in:
+### 8.4 Backend ↔ IDS Engine (Python)
 
 ```python
-NetworkX
+def inspect_packet(packet: bytes, metadata: dict) -> list[Alert]
+def log_alert(alert: Alert) -> None
 ```
 
-For MVP.
-
-No Neo4j.
-
----
-
-# Layer 7: Similarity Engine
-
-The second core component.
-
----
-
-## Genome Similarity
-
-Compare:
-
-```text
-Case A:
-[T1566,T1059,T1003,T1021]
-
-Case B:
-[T1566,T1059,T1003,T1041]
-```
-
-Algorithms:
-
-```text
-Levenshtein
-LCS
-SequenceMatcher
-```
-
----
-
-## Entity Similarity
-
-Compare:
-
-```text
-IPs
-Hashes
-Domains
-Users
-Processes
-```
-
-Algorithm:
-
-```text
-Jaccard Similarity
-```
-
----
-
-## Final Score
+### 8.5 Backend ↔ RF Layer (Python + C)
 
 ```python
-score =
-0.7 * genome_similarity +
-0.3 * entity_similarity
-```
-
-Output:
-
-```json
-{
-  "case_id": 12,
-  "score": 0.87
-}
+def transmit(packet: bytes, frequency: float) -> bool
+def receive(timeout: float) -> bytes | None
+def get_spectrum() -> np.ndarray
 ```
 
 ---
 
-# Layer 8: Investigation API
+## 9. Directory Structure
 
-## FastAPI
-
-Endpoints:
-
-### Create Incident
-
-```http
-POST /incidents
 ```
-
----
-
-### Upload Telemetry
-
-```http
-POST /telemetry
+rfguard/
+├── frontend/              # React/Next.js dashboard
+│   ├── components/
+│   │   ├── MessageComposer.tsx
+│   │   ├── ChatHistory.tsx
+│   │   ├── SpectrumViewer.tsx
+│   │   ├── SignalStrength.tsx
+│   │   ├── SecurityAlerts.tsx
+│   │   └── ConnectionStatus.tsx
+│   ├── pages/
+│   ├── hooks/
+│   ├── utils/
+│   └── package.json
+├── backend/               # FastAPI server
+│   ├── main.py
+│   ├── routes/
+│   ├── crypto/            # Member 2
+│   │   ├── encrypt.py
+│   │   ├── key_exchange.py
+│   │   └── utils.py
+│   ├── ai/                # Member 2
+│   │   ├── signal_quality.py
+│   │   ├── jamming_detection.py
+│   │   └── models/
+│   ├── rf/                # Member 1
+│   │   ├── hackrf_controller.py
+│   │   ├── protocol.py
+│   │   └── modulation.py
+│   ├── ids/               # Member 3
+│   │   ├── engine.py
+│   │   ├── rules.py
+│   │   ├── anomaly.py
+│   │   └── logger.py
+│   └── requirements.txt
+├── flipper/               # Member 1
+│   ├── subghz_receive.py
+│   └── flipper_script.py
+└── docs/
+    ├── architecture.md
+    └── ...
 ```
-
----
-
-### Generate Genome
-
-```http
-POST /genome/generate
-```
-
----
-
-### Similar Cases
-
-```http
-GET /cases/{id}/similar
-```
-
----
-
-### Evidence Graph
-
-```http
-GET /cases/{id}/graph
-```
-
----
-
-### Generate Report
-
-```http
-POST /report
-```
-
----
-
-# Layer 9: Investigation Workspace
-
-This is what judges see.
-
----
-
-## Left Panel
-
-Timeline
-
-```text
-09:01 Phishing
-09:05 PowerShell
-09:08 Credential Dump
-09:10 Lateral Movement
-```
-
----
-
-## Center Panel
-
-Genome
-
-```text
-T1566
- ↓
-T1059
- ↓
-T1003
- ↓
-T1021
-```
-
----
-
-## Right Panel
-
-Similar Cases
-
-```text
-Case-12
-87%
-
-Case-03
-82%
-
-Case-19
-76%
-```
-
----
-
-## Graph Explorer
-
-```text
-Host
- ↓
-PowerShell
- ↓
-LSASS
- ↓
-Credential Access
-```
-
----
-
-# Layer 10: Reporting Engine
-
-Generate:
-
-```text
-Incident Summary
-Timeline
-ATT&CK Matrix
-Genome
-Evidence
-Similar Cases
-Recommendations
-```
-
-Export:
-
-```text
-PDF
-```
-
----
-
-# Deployment Architecture
-
-```text
-Docker Compose
-
-frontend
-backend
-postgres
-wazuh
-suricata
-```
-
-```yaml
-services:
-  frontend:
-  backend:
-  postgres:
-  wazuh:
-  suricata:
-```
-
-One command:
-
-```bash
-docker compose up
-```
-
----
-
-# Ownership Mapping
-
-### Member 1
-
-**Platform & Workspace**
-
-Owns:
-
-```text
-React
-FastAPI
-Reports
-Timeline
-Case Views
-```
-
----
-
-### Member 2
-
-**Genome & Similarity**
-
-Owns:
-
-```text
-ATT&CK Mapping
-Genome Builder
-Similarity Engine
-Historical Cases
-```
-
----
-
-### Member 3
-
-**Telemetry & Infrastructure**
-
-Owns:
-
-```text
-Sysmon
-Wazuh
-Suricata
-Docker
-Normalization Pipeline
-```
-
----
-
-# The Single Most Important Data Flow
-
-If everything else breaks, this must work:
-
-```text
-Attack
-   ↓
-Telemetry
-   ↓
-ATT&CK Mapping
-   ↓
-Genome
-   ↓
-Similarity Search
-   ↓
-Historical Match
-```
-
-If a judge can watch an attack produce:
-
-```text
-[T1566 → T1059 → T1003 → T1021]
-
-87% Similar to Case-12
-```
-
-and then inspect the evidence behind that result, you've proven the entire ChronicleX thesis. Everything else is supporting infrastructure wrapped around that one moment. 

@@ -1,0 +1,58 @@
+Complete Breakdown for Member 3
+(Security + IDS / Intrusion Detection + Anomaly Detection)
+Your Role Summary
+You are responsible for making the entire system secure against real attacks. You will build an RF-focused Intrusion Detection System (IDS) and anomaly detection layer — inspired by tools like Wazuh and Suricata, but tailored for radio communication.
+Key Responsibilities
+
+Design and implement RF-specific security monitoring
+Build Intrusion Detection capabilities
+Perform anomaly detection on incoming signals and packets
+Overall system threat modeling and hardening
+Security logging and alerting
+
+Detailed Tasks
+Phase 1: Foundation Security
+
+Define threat model (possible attacks: jamming, spoofing, replay, signal injection, eavesdropping)
+Implement basic security checks on received packets
+Create secure logging system (tamper-resistant logs)
+
+Phase 2: IDS Development (Core Work)
+
+Build rules-based detection (like Suricata):
+Detect replay attacks
+Detect malformed packets
+Detect unusual signal patterns
+
+Develop anomaly detection using AI/ML:
+Baseline normal signal behavior
+Flag deviations (sudden power changes, unknown sources, etc.)
+
+Create real-time alerting system
+
+Phase 3: Advanced Features
+
+Dashboard visualizations for security events (Member 1 can display them)
+Jamming resistance suggestions
+Forensic logging (who sent what, when, signal metadata)
+Help perform overall system security testing
+
+Recommended Tools & Libraries
+
+IDS Logic: Custom Python rules engine (inspired by Suricata)
+Anomaly Detection: Scikit-learn (Isolation Forest, One-Class SVM), or simple statistical models
+Logging: Python logging + JSON logs with digital signatures (from Member 2)
+Visualization: Feed data to Member 1’s dashboard (use WebSockets)
+Analysis: Universal Radio Hacker + custom scripts
+
+Suggested Timeline (48-hour Hackathon)
+
+Hour 0-12: Threat modeling + basic packet validation rules
+Hour 12-24: Build core IDS rules + logging system
+Hour 24-35: Develop anomaly detection models
+Hour 35-42: Integrate with Member 1 (real-time alerts on dashboard)
+Hour 42-48: Testing attacks, refining detections, and preparing demo security highlights
+
+
+Pro Tip for Member 3:
+Focus on 2-3 strong detections that you can clearly demonstrate (e.g., “See how the system detected a replay attack”). This part will make the project look very professional and defence-oriented.

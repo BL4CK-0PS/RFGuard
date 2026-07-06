@@ -1,0 +1,68 @@
+Complete Breakdown for Member 2
+(AI + Crypto)
+Your Role Summary
+You own the security and intelligence layer of the project. You will make the communication strongly encrypted and add smart AI capabilities to make the system more robust and intelligent.
+Key Responsibilities
+
+Cryptography
+Implement strong end-to-end encryption
+Design secure key exchange mechanism
+Add authentication and integrity protection
+
+AI / Machine Learning
+Build AI models for signal analysis
+Detect jamming and interference
+Enable smart communication features
+
+Support Integration
+Provide encrypted payloads to Member 1
+Feed signal data to Member 3 for IDS
+
+
+Detailed Tasks
+Phase 1: Cryptography (Core Security)
+
+Choose and implement encryption (AES-256-GCM recommended)
+Design secure key exchange (Diffie-Hellman or ECDH)
+Add digital signatures or HMAC for message integrity
+Implement anti-replay protection (sequence numbers + timestamps)
+Create encryption/decryption functions that Member 1 can easily call
+
+Phase 2: AI Development
+
+Signal Quality AI: Predict if a signal will be received successfully
+Jamming Detection: Detect if someone is jamming the frequency
+Anomaly Detection: Spot unusual RF patterns
+Smart Retransmission: Decide when and how to resend failed messages
+Optimize models to run fast (even on CPU/laptop)
+
+Phase 3: Integration & Advanced Features
+
+Create clean APIs for other members to use (e.g., encrypt_message(), analyze_signal())
+Add adaptive features (e.g., automatically reduce data rate if signal is weak)
+Help with overall system security review
+
+Recommended Tools & Libraries
+
+Crypto:
+Python: cryptography library or libsodium (via pynacl)
+Post-Quantum: liboqs (bonus if time allows)
+
+AI / ML:
+Scikit-learn (for simpler models)
+TensorFlow Lite or PyTorch (for more advanced)
+NumPy + SciPy for signal processing
+
+Signal Processing: SciPy, NumPy
+
+Suggested Timeline (48-hour Hackathon)
+
+Hour 0-10: Implement strong encryption + key exchange
+Hour 10-20: Basic signal analysis and jamming detection
+Hour 20-32: Advanced AI features (anomaly detection, smart logic)
+Hour 32-40: Create clean APIs and integrate with Member 1
+Hour 40-48: Testing, optimization, and helping with demo
+
+
+Pro Tip for Member 2:
+Focus on reliable & fast encryption first — then add AI. Even simple AI (threshold-based) works well in a hackathon, but adding at least one smart feature (like jamming detection) will make your part stand out.

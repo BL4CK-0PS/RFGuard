@@ -1,0 +1,91 @@
+Full Project Details: Secure Offline RF Messenger (RFGuard)
+1. Project Overview
+Goal: Build a long-range, fully offline, secure messaging system using HackRF One and Flipper Zero for defence-style scenarios where normal networks are unavailable or jammed.
+Key Value: Secure text, coordinates, and small file transfer over kilometers with strong encryption, AI monitoring, and intrusion detection.
+2. Problem & Innovation
+
+Problem: No reliable, secure, long-range communication in air-gapped or jammed environments.
+Innovation: Combine hardware (HackRF + Flipper), strong crypto, AI-powered signal intelligence, and RF-specific IDS in one integrated system.
+
+3. Core Features
+
+Encrypted messaging (text + small files)
+Long-range RF transmission (HackRF)
+Portable receiver (Flipper Zero)
+Real-time dashboard with spectrum view
+AI for signal quality & jamming detection
+RF Intrusion Detection System (anomaly, spoofing, replay attacks)
+Secure key exchange and anti-replay protection
+
+4. System Architecture
+
+Frontend: React/Next.js dashboard
+Backend: Python/FastAPI (handles encryption, AI, IDS logic)
+RF Layer: HackRF for TX/RX + custom protocol
+Portable Layer: Flipper Zero Sub-GHz
+Security Layer: Crypto + IDS
+
+5. Tech Stack (Recommended)
+Member 1 (Fullstack + Hardware + Protocol):
+
+Frontend: Next.js / React + Tailwind
+Backend: FastAPI or Flask
+RF Tools: GNU Radio, Python hackrf library, Universal Radio Hacker
+Protocol: Custom packet format (header + encrypted payload + CRC)
+
+Member 2 (AI + Crypto):
+
+Crypto: cryptography library or libsodium
+AI: scikit-learn or TensorFlow Lite (for signal anomaly & jamming detection)
+Signal processing: NumPy + SciPy
+
+Member 3 (Security + IDS):
+
+IDS logic: Custom rules + statistical anomaly detection
+Logging: Structured logs with security events
+Threat modeling: Replay, injection, jamming detection
+
+6. Team Responsibilities (Detailed)
+Member 1:
+
+Build web UI/UX
+HackRF integration & transmission code
+Flipper Zero scripts
+Design packet structure & protocol
+System integration
+
+Member 2:
+
+Encryption & key management
+AI models for signal analysis
+Jamming & quality detection
+Smart retransmission logic
+
+Member 3:
+
+RF IDS engine
+Anomaly detection on received signals
+Security monitoring dashboard
+Overall hardening & audit
+
+7. MVP Scope (48-hour Hackathon)
+Day 1:
+
+Basic RF send/receive text using HackRF
+Simple encryption
+Basic web interface
+
+Day 2:
+
+Full encryption + key exchange
+AI signal analysis
+IDS alerts
+Polished dashboard + live demo
+
+8. Demo Script (Recommended)
+
+Show dashboard
+Send encrypted message via HackRF
+Receive on second setup / Flipper
+Show AI & IDS detecting simulated jamming
+Highlight security features

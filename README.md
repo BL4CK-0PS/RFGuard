@@ -1,659 +1,163 @@
-# Team Structure & Responsibility Matrix
+# RFGuard — Secure Offline RF Messenger
 
-## Project
+Long-range, fully offline, secure messaging system using HackRF One and Flipper Zero for defence-style scenarios where normal networks are unavailable or jammed.
 
-ChronicleX: Cyber Incident Genome Platform
+## Features
 
----
+- **Encrypted messaging** — AES-256-GCM encrypted text and small file transfer
+- **Long-range RF transmission** — HackRF One TX/RX over kilometers
+- **Portable receiver** — Flipper Zero Sub-GHz reception
+- **Real-time dashboard** — Message composer, spectrum/waterfall view, live transmission status
+- **AI signal intelligence** — Signal quality prediction, jamming detection, anomaly detection
+- **RF Intrusion Detection System** — Replay/spoofing/injection detection with real-time alerting
+- **Secure key exchange** — ECDH key agreement with anti-replay protection
 
-# Team Philosophy
+## Architecture
 
-Each member owns one critical layer of the platform.
-
-Every layer must be independently deliverable and demonstrable.
-
-Ownership means:
-
-* Design
-* Implementation
-* Testing
-* Documentation
-
-for that component.
-
----
-
-# Team Overview
-
-| Member   | Role                            | Primary Domain          |
-| -------- | ------------------------------- | ----------------------- |
-| IR0k | Investigation Platform Lead     | Analyst Experience      |
-| Shreyanth | Attack Genome Lead              | Behavioral Intelligence |
-| 0R30 | Telemetry & Infrastructure Lead | Evidence Collection     |
-
----
-
-# IR0k
-
-## Investigation Platform Lead
-
-### Mission
-
-Build everything the analyst interacts with.
-
-Responsible for turning ChronicleX into a usable product.
-
----
-
-# Owns
-
-## Frontend
-
-### Incident Dashboard
-
-Displays:
-
-```text
-Incident Overview
-Statistics
-Recent Investigations
+```
+                     +---------------------+
+                     |   User Interface    |
+                     |   (Fullstack Web)   |
+                     +----------+----------+
+                                |
+                                | (REST API / WebSocket)
+                                v
+                     +---------------------+
+                     |     Backend Core    |
+                     |     (FastAPI)       |
+                     +----------+----------+
+                                |
+          +---------------------+---------------------+
+          |                                           |
+          v                                           v
++-------------------+                       +---------------------+
+|   Crypto & Key    |                       |   AI Engine         |
+|   Management      |                       | (Signal Analysis,   |
+| (Member 2)        |                       |  Jamming Detection) |
++-------------------+                       +---------------------+
+          |                                           |
+          +---------------------+---------------------+
+                                |
+                                v
+                     +---------------------+
+                     |   RF Communication  |
+                     |   Layer (Member 1)  |
+                     +----------+----------+
+                                |
+               +----------------+-----------------+
+               |                                  |
+               v                                  v
+       +---------------+                 +-----------------+
+       |   HackRF One  |                 |  Flipper Zero   |
+       | (Main TX/RX)  |                 | (Portable Node) |
+       +---------------+                 +-----------------+
+                                |
+                                v
+                     +---------------------+
+                     |   Security & IDS    |
+                     |   Layer (Member 3)  |
+                     | (Anomaly Detection, |
+                     |  Replay Protection, |
+                     |  Threat Logging)    |
+                     +---------------------+
 ```
 
----
+### Data Flow
 
-### Timeline Panel
+1. **User** types message on **Web Dashboard** (Member 1)
+2. **Backend** receives message → **Crypto Layer** (Member 2) encrypts it
+3. Encrypted packet → **RF Layer** (Member 1) → transmitted via **HackRF**
+4. **Receiver** (HackRF or Flipper) picks up signal → **RF Layer** decodes raw data
+5. **IDS Layer** (Member 3) analyzes signal for anomalies/jamming/spoofing
+6. **AI Engine** (Member 2) evaluates signal quality & decides actions
+7. If valid → decrypt → display on dashboard
 
-Displays:
+## Tech Stack
 
-```text
-Events
-Timestamps
-ATT&CK Techniques
+| Component      | Technology                                          |
+| -------------- | --------------------------------------------------- |
+| Frontend       | React / Next.js, Tailwind CSS, Chart.js, Socket.io  |
+| Backend        | Python FastAPI or Node.js + Express                 |
+| RF Hardware    | HackRF One, Flipper Zero                            |
+| RF Libraries   | GNU Radio, Python `hackrf`, hackrf_tools            |
+| Protocol       | Custom binary packet (header + payload + CRC)       |
+| Cryptography   | `cryptography` / libsodium (PyNaCl), ECDH key exchange |
+| AI/ML          | scikit-learn, TensorFlow Lite, NumPy, SciPy         |
+| IDS            | Custom Python rules engine, Isolation Forest, One-Class SVM |
+| Real-time      | WebSockets / Socket.io                              |
+
+## Team
+
+| Member     | Role                                    | Domain                     |
+| ---------- | --------------------------------------- | -------------------------- |
+| **IR0k**   | Fullstack + Hardware + Protocol Lead    | Web UI, HackRF, Flipper    |
+| **Shreyanth** | AI + Crypto Lead                     | Encryption, Signal AI      |
+| **Oreo**   | Security + IDS Lead                     | RF IDS, Anomaly Detection  |
+
+## Getting Started
+
+### Prerequisites
+
+- HackRF One with drivers installed
+- Python 3.10+
+- Node.js 18+
+- GNU Radio (optional, for advanced signal work)
+
+### Hardware Setup
+
+```bash
+# Verify HackRF is detected
+hackrf_info
 ```
 
----
+### Backend
 
-### Genome Viewer
-
-Displays:
-
-```text
-T1566
-↓
-T1059
-↓
-T1003
-↓
-T1021
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
 ```
 
----
+### Frontend
 
-### Similar Incident Viewer
-
-Displays:
-
-```text
-INC-012
-87%
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
----
+### Packet Protocol
 
-### Evidence Graph UI
-
-Displays:
-
-```text
-Processes
-Users
-IPs
-Relationships
+```
+┌─────────┬──────────┬──────────┬──────────────┬──────────────┬──────┐
+│ Sync    │ Src ID   │ Dest ID  │ Seq Number   │ Encrypted    │ CRC  │
+│ Word    │ (1 byte) │ (1 byte) │ (2 bytes)     │ Payload      │(2 B) │
+│ (2 B)   │          │          │              │ (variable)   │      │
+└─────────┴──────────┴──────────┴──────────────┴──────────────┴──────┘
 ```
 
----
-
-### Incident Comparison UI
-
-Displays:
-
-```text
-Current Genome
-Historical Genome
-```
-
----
-
-## Reporting UI
-
-Responsible for:
-
-```text
-Generate Report
-Download Report
-View Report
-```
-
----
-
-# Deliverables
-
-```text
-React Application
-
-Timeline View
-
-Genome View
-
-Graph View
-
-Comparison View
-
-Report View
-```
-
----
-
-# Shreyanth
-
-## Attack Genome & Intelligence Lead
-
-### Mission
-
-Build the ChronicleX core innovation.
-
-Responsible for transforming telemetry into reusable attack genomes.
-
----
-
-# Owns
-
-## ATT&CK Mapping Engine
-
-Responsibilities:
-
-```text
-Event Mapping
-Technique Validation
-Confidence Scoring
-```
-
----
-
-## Genome Engine
-
-Responsibilities:
-
-```text
-Genome Creation
-Genome Versioning
-Genome Validation
-```
-
----
-
-## Similarity Engine
-
-Responsibilities:
-
-```text
-Behavior Similarity
-
-Entity Similarity
-
-Similarity Ranking
-```
-
----
-
-## Historical Case Engine
-
-Responsibilities:
-
-```text
-Case Retrieval
-Comparison Logic
-```
-
----
-
-## Genome Research
-
-Responsibilities:
-
-```text
-Genome Specification
-Similarity Design
-```
-
----
-
-# Deliverables
-
-```text
-ATT&CK Mapper
-
-Genome Generator
-
-Genome Versioning
-
-Similarity Engine
-
-Historical Matching
-```
-
----
-
-# 0R30
-
-## Telemetry & Infrastructure Lead
-
-### Mission
-
-Build the evidence collection and deployment pipeline.
-
-Responsible for transforming telemetry into normalized events.
-
----
-
-# Owns
-
-## Sysmon Integration
-
-Responsibilities:
-
-```text
-Collection
-Parsing
-Validation
-```
-
----
-
-## Suricata Integration
-
-Responsibilities:
-
-```text
-Alert Collection
-Network Evidence
-```
-
----
-
-## Event Normalization
-
-Responsibilities:
-
-```text
-Raw Events
-↓
-Normalized Events
-```
-
----
-
-## PostgreSQL
-
-Responsibilities:
-
-```text
-Schema
-Migrations
-Data Storage
-```
-
----
-
-## Docker Infrastructure
-
-Responsibilities:
-
-```text
-Containers
-Compose
-Deployment
-```
-
----
-
-## Demo Environment
-
-Responsibilities:
-
-```text
-Sample Incidents
-Attack Lab
-Historical Cases
-```
-
----
-
-# Deliverables
-
-```text
-Telemetry Pipeline
-
-Database
-
-Docker Environment
-
-Sample Dataset
-
-Attack Simulation
-```
-
----
-
-# Shared Ownership
-
-The following tasks require all members.
-
----
-
-# Architecture
-
-Owners:
-
-```text
-IR0k
-Shreyanth
-0R30
-```
-
----
-
-# Documentation
-
-Owners:
-
-```text
-All
-```
-
----
-
-# Final Integration
-
-Owners:
-
-```text
-All
-```
-
----
-
-# Demo Preparation
-
-Owners:
-
-```text
-All
-```
-
----
-
-# Presentation
-
-Owners:
-
-```text
-All
-```
-
----
-
-# Development Timeline
-
-## Phase 1
-
-Foundation
-
----
-
-### IR0k
-
-```text
-React Setup
-
-Layout Skeleton
-
-Routing
-```
-
----
-
-### Shreyanth
-
-```text
-Genome Schema
-
-Technique Mapping Rules
-
-Similarity Design
-```
-
----
-
-### 0R30
-
-```text
-Docker Setup
-
-PostgreSQL
-
-Sysmon Collection
-```
-
----
-
-# Phase 2
-
-Core Features
-
----
-
-### IR0k
-
-```text
-Timeline
-
-Genome Viewer
-
-Graph Viewer
-```
-
----
-
-### Shreyanth
-
-```text
-ATT&CK Mapper
-
-Genome Generator
-
-Similarity Engine
-```
-
----
-
-### 0R30
-
-```text
-Normalizer
-
-Storage Layer
-
-Telemetry Pipeline
-```
-
----
-
-# Phase 3
-
-Integration
-
----
-
-### IR0k
-
-```text
-API Integration
-
-Workspace Polish
-```
-
----
-
-### Shreyanth
-
-```text
-Historical Cases
-
-Similarity Ranking
-```
-
----
-
-### 0R30
-
-```text
-Data Flow
-
-Demo Dataset
-```
-
----
-
-# Phase 4
-
-Demo
-
----
-
-### IR0k
-
-```text
-Presentation UI
-```
-
----
-
-### Shreyanth
-
-```text
-Similarity Demonstration
-```
-
----
-
-### 0R30
-
-```text
-Attack Simulation
-```
-
----
-
-# Equal Workload Validation
-
-## IR0k
-
-Primary Systems:
-
-```text
-Frontend
-Workspace
-Visualization
-Reports
-```
-
-Estimated Contribution:
-
-```text
-33%
-```
-
----
-
-## Shreyanth
-
-Primary Systems:
-
-```text
-Genome
-ATT&CK
-Similarity
-Historical Matching
-```
-
-Estimated Contribution:
-
-```text
-33%
-```
-
----
-
-## 0R30
-
-Primary Systems:
-
-```text
-Telemetry
-Database
-Infrastructure
-Deployment
-```
-
-Estimated Contribution:
-
-```text
-33%
-```
-
----
-
-# Accountability Matrix
-
-| System              | Owner    |
-| ------------------- | -------- |
-| Frontend            | IR0k |
-| Timeline            | IR0k |
-| Genome Viewer       | IR0k |
-| Report UI           | IR0k |
-| ATT&CK Mapper       | Shreyanth |
-| Genome Engine       | Shreyanth |
-| Similarity Engine   | Shreyanth |
-| Historical Matching | Shreyanth |
-| Sysmon Integration  | 0R30 |
-| Event Normalization | 0R30 |
-| Database            | 0R30 |
-| Docker              | 0R30 |
-| Demo Environment    | 0R30 |
-
----
-
-# Team Success Definition
-
-The project is considered complete when:
-
-```text
-Attack
-↓
-Telemetry
-↓
-ATT&CK Mapping
-↓
-Genome
-↓
-Similarity Search
-↓
-Workspace
-↓
-Report
-```
-
-works end-to-end.
-
-Each team member owns one major section of that pipeline and is responsible for ensuring their section is production-ready for the final demonstration. 
+## MVP Scope (48-Hour Hackathon)
+
+### Day 1
+- Basic RF send/receive text using HackRF
+- Simple encryption (AES-256-GCM)
+- Basic web interface
+
+### Day 2
+- Full encryption + ECDH key exchange
+- AI signal quality analysis + jamming detection
+- IDS rules engine + real-time alerts
+- Polished dashboard + live demo
+
+## Development Roadmap
+
+| Phase | Focus                          |
+| ----- | ------------------------------ |
+| 1     | Hardware setup + basic TX/RX   |
+| 2     | Custom protocol + send/receive |
+| 3     | Fullstack dashboard            |
+| 4     | Encryption + AI + IDS          |
+| 5     | Integration + testing          |
+| 6     | Polish + demo preparation      |

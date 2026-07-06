@@ -1,0 +1,76 @@
+Complete Breakdown for Member 1
+(Fullstack + Hardware + Communication Protocol)
+Your Role Summary
+You are responsible for the core system backbone — making the hardware work, designing the communication protocol, and building the user-facing web application. You will integrate everything together.
+Key Responsibilities
+
+Hardware Integration
+Set up and control HackRF One for transmitting and receiving data
+Integrate Flipper Zero as a portable secondary device
+Handle antenna selection and basic RF testing
+Ensure stable communication between laptop and HackRF
+
+Communication Protocol Design
+Design a custom packet structure (header, payload, checksum, etc.)
+Implement modulation/demodulation logic
+Add error correction and retransmission mechanism
+Make the protocol reliable over noisy RF channels
+
+Fullstack Development
+Build a clean, real-time web dashboard
+Message composer, chat history, live transmission status
+Spectrum/waterfall view (visual RF monitoring)
+Connection to backend for encryption/decryption handoff
+
+
+Detailed Tasks
+Phase 1: Setup & Basics
+
+Install HackRF drivers and test transmission (GNU Radio or Python)
+Test simple signal transmission between two HackRFs
+Set up Flipper Zero for Sub-GHz receiving
+Choose optimal frequency (e.g., 433 MHz)
+
+Phase 2: Protocol Development
+
+Design packet format (Sync word, Source/Dest ID, Sequence number, Payload length, Encrypted data, CRC)
+Implement encoding/decoding functions
+Add basic error detection and retransmission logic
+
+Phase 3: Fullstack Dashboard
+
+Frontend: React.js / Next.js (real-time with Socket.io or similar)
+Backend: Node.js or Python FastAPI
+Features:
+Message input box
+Send button → triggers RF transmission
+Live message log
+Signal strength indicator
+Spectrum visualization (using HackRF data)
+
+
+Phase 4: Integration
+
+Connect with Member 2 (receive encrypted payload and send via RF)
+Connect with Member 3 (send raw packets for IDS analysis)
+End-to-end testing (send message → receive & display)
+
+Recommended Tools & Libraries
+
+HackRF: hackrf Python library, GNU Radio, pyrtlsdr or hackrf_tools
+Frontend: React.js + Tailwind CSS + Chart.js (for spectrum)
+Backend: Node.js + Express or Python FastAPI
+Real-time: Socket.io or WebSockets
+Protocol: Custom binary protocol (use Protocol Buffers or simple struct)
+Visualization: Universal Radio Hacker (for debugging)
+
+Suggested Timeline (48-hour Hackathon)
+
+Hour 0-8: Hardware setup + basic TX/RX working
+Hour 8-18: Custom protocol implementation + basic send/receive text
+Hour 18-30: Fullstack dashboard development
+Hour 30-40: Integration with other members + testing
+Hour 40-48: Polish UI, bug fixing, and demo preparation
+
+
+Pro Tip for You: Focus on making the demo flow smooth — a beautiful dashboard with live RF transmission is what will make the project stand out.
